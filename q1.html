@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOUR_ROLL_NUMBER</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Simple Calculator</h1>
+<label for="n1">Number 1</label><input type="number" id="n1">
+<label for="n2">Number 2</label><input type="number" id="n2">
+<button onclick="calculate('+')">Add</button><button onclick="calculate('-')">Subtract</button><button onclick="calculate('*')">Multiply</button><button onclick="calculate('/')">Divide</button>
+<p id="result"></p>
+</main>
+<script>
+function calculate(op) {
+  const v1 = document.getElementById("n1").value;
+  const v2 = document.getElementById("n2").value;
+  const result = document.getElementById("result");
+  if (v1 === "" || v2 === "") {
+    result.textContent = "Please enter both numbers.";
+    return;
+  }
+  const a = Number(v1), b = Number(v2);
+  if (op === "/" && b === 0) {
+    result.textContent = "Cannot divide by zero.";
+    return;
+  }
+  const answers = { "+": a + b, "-": a - b, "*": a * b, "/": a / b };
+  result.textContent = "Result: " + answers[op];
+}
+</script>
+</body>
+</html>
