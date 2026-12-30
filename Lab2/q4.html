@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOUR_ROLL_NUMBER</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Registration Form</h1>
+<form id="form" novalidate>
+<label for="name">Full Name</label><input type="text" id="name">
+<span class="error" id="nameError"></span>
+<label for="email">Email</label><input type="email" id="email">
+<span class="error" id="emailError"></span>
+<label for="password">Password</label><input type="password" id="password">
+<span class="error" id="passwordError"></span>
+<label for="confirm">Confirm Password</label><input type="password" id="confirm">
+<span class="error" id="confirmError"></span>
+<label for="age">Age</label><input type="number" id="age">
+<span class="error" id="ageError"></span>
+<label><input type="checkbox" id="terms"> I agree to terms &amp; conditions</label>
+<span class="error" id="termsError"></span>
+<button type="submit">Submit</button>
+</form>
+<p class="error" id="userError"></p>
+<button id="clear" hidden>Clear All Users</button>
+<h2>Registered Users</h2>
+<p id="empty">No users registered yet.</p>
+<div class="wrap"><table id="table" hidden>
+<thead><tr><th>S.N.</th><th>Name</th><th>Email</th><th>Age</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+</main>
+<script>
+function value(id) {
+  return document.getElementById(id).value;
+}
+function showError(id, message) {
+  document.getElementById(id + "Error").textContent = message;
+}
+function validate() {
+  let isValid = true;
+  function check(id, message) {
+    showError(id, message);
+    if (message) isValid = false;
+  }
+  const name = value("name").trim();
+  const email = value("email").trim();
+  const password = value("password");
+  const confirm = value("confirm");
+  const age = value("age");
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  check("name", name === "" ? "Full name is required" : name.length < 3 ? "Name must be at least 3 characters" : "");
+  check("email", email === "" ? "Email is required" : !emailPattern.test(email) ? "Enter a valid email" : "");
+  check("password", password === "" ? "Password is required" : password.length < 6 ? "Password must be at least 6 characters" : "");
+  check("confirm", confirm === "" ? "Please confirm your password" : confirm !== password ? "Passwords do not match" : "");
+  check("age", age === "" ? "Age is required" : Number(age) < 18 ? "Age must be 18 or above" : "");
+  check("terms", document.getElementById("terms").checked ? "" : "You must agree to the terms");
+  return isValid;
+}
+const form = document.getElementById("form");
+const userError = document.getElementById("userError");
+const clearButton = document.getElementById("clear");
+
+function getUsers() {
+  try {
+    return JSON.parse(localStorage.getItem("users")) || [];
+  } catch (error) {
+    return [];
+  }
+}
+function showUsers() {
+  const users = getUsers();
+  const rows = document.getElementById("rows");
+  rows.innerHTML = "";
+  users.forEach(function (user, index) {
+    const row = rows.insertRow();
+    [index + 1, user.name, user.email, user.age].forEach(function (item) {
+      row.insertCell().textContent = item;
+    });
+  });
+  document.getElementById("table").hidden = users.length === 0;
+  document.getElementById("empty").hidden = users.length > 0;
+}
+function resetMessage() {
+  userError.textContent = "";
+  clearButton.hidden = true;
+}
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+  resetMessage();
+  if (!validate()) return;
+
+  const user = {
+    name: value("name").trim(),
+    email: value("email").trim().toLowerCase(),
+    age: Number(value("age"))
+  };
+  const users = getUsers();
+  if (users.some(function (u) { return u.email === user.email; })) {
+    userError.textContent = "Error: User already registered";
+    clearButton.hidden = false;
+    return;
+  }
+  users.push(user);
+  localStorage.setItem("users", JSON.stringify(users));
+  showUsers();
+  alert("Registration successful!");
+  form.reset();
+});
+clearButton.addEventListener("click", function () {
+  localStorage.removeItem("users");
+  resetMessage();
+  showUsers();
+});
+showUsers();
+</script>
+</body>
+</html>

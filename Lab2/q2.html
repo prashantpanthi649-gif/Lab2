@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOUR_ROLL_NUMBER</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Text and Style Changer</h1>
+<p id="text">Welcome to JavaScript Lab!</p>
+<label for="newText">New Text</label><input type="text" id="newText">
+<button id="changeText">Change Text</button><button id="changeColor">Change Color</button>
+</main>
+<script>
+const text = document.getElementById("text");
+let isRed = false;
+document.getElementById("changeText").addEventListener("click", function () {
+  const value = document.getElementById("newText").value.trim();
+  if (value !== "") text.textContent = value;
+});
+document.getElementById("changeColor").addEventListener("click", function () {
+  isRed = !isRed;
+  text.style.color = isRed ? "red" : "black";
+});
+</script>
+</body>
+</html>
